@@ -1,0 +1,96 @@
+@model VetKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">@Model.Ad</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-dark btn-sm">+ Aşı Ekle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            @if (!string.IsNullOrEmpty(Model.FotografYolu))
+            {
+                <img src="@Model.FotografYolu" alt="@Model.Ad" class="card-img-top" style="max-height: 260px; object-fit: cover;" />
+            }
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5">Tür</dt><dd class="col-7">@Model.Tur</dd>
+                    <dt class="col-5">Irk</dt><dd class="col-7">@Model.Irk</dd>
+                    <dt class="col-5">Doğum Tarihi</dt><dd class="col-7">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-5">Kilo</dt><dd class="col-7">@Model.Kilo kg</dd>
+                    <dt class="col-5">Sahip</dt><dd class="col-7">@(Model.Sahip?.AdSoyad ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Aşı Kayıtları</span>
+                <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.Id" class="small text-decoration-none">Tümünü Yönet</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr><th>Aşı Adı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th>Not</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.AsiKayitlari.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted text-center py-3">Aşı kaydı bulunmuyor.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var a in Model.AsiKayitlari.OrderByDescending(x => x.YapildigiTarih))
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@a.AsiAdi</td>
+                                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td class="small text-muted">@(a.Notlar ?? "-")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Randevu Geçmişi</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene Notu</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Randevular.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-muted text-center py-3">Randevu kaydı bulunmuyor.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var r in Model.Randevular.OrderByDescending(x => x.BaslangicZamani))
+                            {
+                                <tr>
+                                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@(r.Hizmet?.Ad ?? "-")</td>
+                                    <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
+                                    <td>@VetKlinik.Services.Yardimcilar.DurumAdi(r.Durum)</td>
+                                    <td class="small text-muted">@(r.MuayeneNotu ?? "-")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

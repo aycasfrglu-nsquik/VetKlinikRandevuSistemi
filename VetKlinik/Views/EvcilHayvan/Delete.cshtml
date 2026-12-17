@@ -1,0 +1,26 @@
+@model VetKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold text-danger mb-2">Kayıt Silme Onayı</h2>
+                <p class="mb-3"><strong>@Model.Ad</strong> (@Model.Tur - @Model.Irk) kaydını ve bağlı aşı kayıtlarını silmek istediğinize emin misiniz?</p>
+                @if (Model.Randevular.Count > 0)
+                {
+                    <div class="alert alert-warning small">
+                        Bu evcil hayvanın @Model.Randevular.Count adet randevu kaydı bulunduğu için silinemez.
+                    </div>
+                }
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger" disabled="@(Model.Randevular.Count > 0)">Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

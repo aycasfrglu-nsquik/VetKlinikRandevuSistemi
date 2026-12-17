@@ -1,0 +1,90 @@
+@model VetKlinik.Models.Dto.RandevuDto
+@using VetKlinik.Models
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var rozet = Model.Durum switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Randevu #@Model.Id</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold">Randevu Bilgileri</span>
+                    <span class="badge @rozet">@Model.DurumAdi</span>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Evcil Hayvan</dt><dd class="col-sm-8">@Model.HayvanAdi</dd>
+                    <dt class="col-sm-4">Sahip</dt><dd class="col-sm-8">@Model.SahipAdSoyad</dd>
+                    <dt class="col-sm-4">Veteriner Hekim</dt><dd class="col-sm-8">@Model.VeterinerAdSoyad</dd>
+                    <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.HizmetAdi</dd>
+                    <dt class="col-sm-4">Tarih / Saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm") (@Model.SureDakika dk)</dd>
+                    <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.ToString("N2") TL</dd>
+                    <dt class="col-sm-4">Muayene Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "Henüz girilmedi." : Model.MuayeneNotu)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+    {
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <h5 class="h6 fw-bold mb-3">Randevu Onay / Red</h5>
+                    @if (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi)
+                    {
+                        <div class="d-flex gap-2">
+                            @if (Model.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="DurumGuncelle" method="post">
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="durum" value="@((int)RandevuDurumu.Onaylandi)" />
+                                    <button type="submit" class="btn btn-dark btn-sm">Onayla</button>
+                                </form>
+                            }
+                            <form asp-action="DurumGuncelle" method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="durum" value="@((int)RandevuDurumu.Reddedildi)" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="small text-muted mb-0">Bu randevu @Model.DurumAdi durumunda olduğu için onay/red değiştirilemez.</p>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Durum != RandevuDurumu.Reddedildi)
+            {
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h5 class="h6 fw-bold mb-3">Muayene Notu Gir / Güncelle</h5>
+                        <form asp-action="MuayeneNotu" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <div class="mb-2">
+                                <textarea name="muayeneNotu" rows="4" class="form-control" required placeholder="Muayene bulguları ve öneriler...">@Model.MuayeneNotu</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-sm">Notu Kaydet ve Tamamla</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

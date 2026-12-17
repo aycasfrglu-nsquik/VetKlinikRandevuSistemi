@@ -1,0 +1,62 @@
+@model List<VetKlinik.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="h4 fw-bold mb-0">Evcil Hayvanlar</h2>
+        <p class="text-muted small mb-0">Kayıtlı dostlarınız, aşı takvimleri ve randevu geçmişi</p>
+    </div>
+    @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-dark">+ Yeni Hayvan Ekle</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border">
+        Henüz kayıtlı bir evcil hayvan bulunmuyor.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0">
+                    @if (!string.IsNullOrEmpty(h.FotografYolu))
+                    {
+                        <img src="@h.FotografYolu" alt="@h.Ad" class="card-img-top" style="height: 190px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 190px;">
+                            <span class="fw-semibold">@h.Tur</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-1">@h.Ad</h5>
+                        <p class="text-muted small mb-2">@h.Tur · @h.Irk · @h.Kilo kg</p>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            <p class="small mb-2"><strong>Sahip:</strong> @(h.Sahip?.AdSoyad ?? "-")</p>
+                        }
+                        <p class="small text-secondary mb-0">Kayıtlı aşı: @h.AsiKayitlari.Count</p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 d-flex gap-2 flex-wrap pb-3">
+                        <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-dark">Detay</a>
+                        <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-outline-secondary">Aşılar</a>
+                        @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
