@@ -1,0 +1,118 @@
+@model VetKlinik.Models.ViewModels.AdminPanelViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-0">Admin Yönetim Paneli</h2>
+        <p class="text-muted small mb-0">@Model.KlinikAdi</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Klinik" class="btn btn-sm btn-outline-dark">Klinik Ayarları</a>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-outline-dark">Hizmetler</a>
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-outline-dark">Veterinerler</a>
+        <a asp-action="Rapor" class="btn btn-sm btn-dark">Detaylı Rapor</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bekleyen Randevu</div>
+                <div class="stat-deger text-warning">@Model.BekleyenRandevu</div>
+                <div class="small text-secondary mt-1">Toplam: @Model.ToplamRandevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tamamlanan Ciro</div>
+                <div class="stat-deger text-success">@Model.ToplamCiro.ToString("N0") TL</div>
+                <div class="small text-secondary mt-1">Beklenen: @Model.BeklenenCiro.ToString("N0") TL</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Veteriner / Hizmet</div>
+                <div class="stat-deger">@Model.ToplamVeteriner / @Model.ToplamHizmet</div>
+                <div class="small text-secondary mt-1">Aktif kadro ve işlemler</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kayıtlı Evcil Hayvan</div>
+                <div class="stat-deger">@Model.ToplamHayvan</div>
+                <div class="small text-secondary mt-1">Onaylı randevu: @Model.OnaylananRandevu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Onay Bekleyen Randevular</span>
+                <a asp-controller="Randevu" asp-action="Index" class="small text-decoration-none">Tümünü Gör</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Tarih</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th class="text-end">İşlem</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.BekleyenRandevular.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Onay bekleyen randevu yok.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var r in Model.BekleyenRandevular)
+                            {
+                                <tr>
+                                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="fw-semibold">@r.HayvanAdi</td>
+                                    <td>@r.HizmetAdi</td>
+                                    <td>@r.VeterinerAdSoyad</td>
+                                    <td class="text-end">
+                                        <a asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">İncele</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Hizmet Bazlı Özet</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Hizmet</th><th class="text-center">Adet</th><th class="text-end">Tamamlanan Ciro</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.HizmetRaporu)
+                        {
+                            <tr>
+                                <td>@s.HizmetAdi</td>
+                                <td class="text-center">@s.ToplamRandevu</td>
+                                <td class="text-end fw-semibold">@s.TamamlananCiro.ToString("N0") TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

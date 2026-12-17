@@ -1,0 +1,75 @@
+@model List<VetKlinik.Models.Dto.HizmetRaporDto>
+@{
+    ViewData["Title"] = "Hizmet & Ciro Raporu";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="h4 fw-bold mb-0">Hizmet Türüne Göre Randevu ve Ciro Raporu</h2>
+        <p class="text-muted small mb-0">Tarih aralığına göre filtreleyin</p>
+    </div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Admin Paneline Dön</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Başlangıç Tarihi</label>
+            <input type="date" name="baslangic" value="@ViewBag.Baslangic" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">Bitiş Tarihi</label>
+            <input type="date" name="bitis" value="@ViewBag.Bitis" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dark btn-sm">Filtrele</button>
+            <a asp-action="Rapor" class="btn btn-outline-secondary btn-sm">Temizle</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet</th>
+                    <th class="text-center">Toplam</th>
+                    <th class="text-center">Bekliyor</th>
+                    <th class="text-center">Onaylı</th>
+                    <th class="text-center">Tamamlanan</th>
+                    <th class="text-center">Reddedilen</th>
+                    <th class="text-end">Tamamlanan Ciro</th>
+                    <th class="text-end">Beklenen Ciro</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@s.HizmetAdi</td>
+                        <td class="text-center">@s.ToplamRandevu</td>
+                        <td class="text-center">@s.BekleyenSayisi</td>
+                        <td class="text-center">@s.OnaylananSayisi</td>
+                        <td class="text-center">@s.TamamlananSayisi</td>
+                        <td class="text-center">@s.ReddedilenSayisi</td>
+                        <td class="text-end fw-semibold text-success">@s.TamamlananCiro.ToString("N2") TL</td>
+                        <td class="text-end text-muted">@s.BeklenenCiro.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light fw-bold">
+                <tr>
+                    <td>Genel Toplam</td>
+                    <td class="text-center">@Model.Sum(x => x.ToplamRandevu)</td>
+                    <td class="text-center">@Model.Sum(x => x.BekleyenSayisi)</td>
+                    <td class="text-center">@Model.Sum(x => x.OnaylananSayisi)</td>
+                    <td class="text-center">@Model.Sum(x => x.TamamlananSayisi)</td>
+                    <td class="text-center">@Model.Sum(x => x.ReddedilenSayisi)</td>
+                    <td class="text-end text-success">@Model.Sum(x => x.TamamlananCiro).ToString("N2") TL</td>
+                    <td class="text-end">@Model.Sum(x => x.BeklenenCiro).ToString("N2") TL</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

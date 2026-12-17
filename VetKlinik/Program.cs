@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -37,6 +39,20 @@ builder.Services.AddScoped<VeterinerRaporService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// HTML5 number input'lari (nokta ondalik) ile tr-TR tarih gosterimini uyumlu calistir
+var kultur = (CultureInfo)new CultureInfo("tr-TR").Clone();
+kultur.NumberFormat.NumberDecimalSeparator = ".";
+kultur.NumberFormat.NumberGroupSeparator = ",";
+kultur.NumberFormat.CurrencyDecimalSeparator = ".";
+kultur.NumberFormat.CurrencyGroupSeparator = ",";
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(kultur),
+    SupportedCultures = [kultur],
+    SupportedUICultures = [kultur]
+});
 
 if (!app.Environment.IsDevelopment())
 {
