@@ -33,7 +33,8 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 }
 
 .vet-navbar {
-    
+    position: relative;
+    z-index: 1030;
     background: rgba(255, 252, 253, 0.90) !important;
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--vet-kenar) !important;
