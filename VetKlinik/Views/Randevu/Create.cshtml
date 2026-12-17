@@ -95,7 +95,7 @@
                 }
                 panel.innerHTML = '<p class="text-muted small mb-0">Uygun saatler yükleniyor...</p>';
                 try {
-                    const yanit = await fetch(`/Randevu/UygunSaatler?hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`);
+                    const yanit = await fetch(`/api/randevular/uygun-saatler?hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`);
                     const veri = await yanit.json();
                     if (!yanit.ok) {
                         panel.innerHTML = `<div class="alert alert-warning small mb-0">${veri.mesaj || 'Uygun saat bulunamadı.'}</div>`;
