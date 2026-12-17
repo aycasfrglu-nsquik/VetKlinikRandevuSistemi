@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "MCP Erişim Anahtarı";
+    var anahtarVarMi = (bool)(ViewBag.AnahtarVarMi ?? false);
+    var yeniAnahtar = TempData["YeniMcpAnahtari"] as string;
+    var mcpAdresi = ViewBag.McpAdresi as string ?? "http://localhost:5110/mcp";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold mb-2">MCP Erişim Anahtarı Yönetimi</h2>
+                <p class="text-muted small mb-3">
+                    MCP istemcisinden (MCP Inspector, Claude Desktop, VS Code vb.) uygulamaya güvenli bağlantı kurmak için
+                    kişisel bir Bearer anahtarı oluşturabilirsiniz. Veritabanında yalnızca SHA-256 özeti saklanır;
+                    araçlar yalnızca kendi hesabınıza ait verileri getirir.
+                </p>
+
+                <div class="bg-light border rounded p-3 mb-3 small">
+                    <div><strong>MCP Uç Adresi (Streamable HTTP):</strong> <code>@mcpAdresi</code></div>
+                    <div class="mt-1"><strong>Yetkilendirme Başlığı:</strong> <code>Authorization: Bearer &lt;anahtar&gt;</code></div>
+                    <div class="mt-1">
+                        <strong>Durum:</strong>
+                        @if (anahtarVarMi)
+                        {
+                            <span class="badge bg-success">Aktif anahtar tanımlı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Tanımlı anahtar yok</span>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(yeniAnahtar))
+                {
+                    <div class="alert alert-warning">
+                        <div class="fw-bold small mb-1">Yeni anahtarınızı şimdi kopyalayın (sayfayı yenilerseniz tekrar görünmez):</div>
+                        <code class="user-select-all fs-6">@yeniAnahtar</code>
+                    </div>
+                }
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <form asp-action="Olustur" method="post">
+                        <button type="submit" class="btn btn-dark">
+                            @(anahtarVarMi ? "Anahtarı Yenile" : "MCP Anahtarı Oluştur")
+                        </button>
+                    </form>
+                    @if (anahtarVarMi)
+                    {
+                        <form asp-action="Iptal" method="post">
+                            <button type="submit" class="btn btn-outline-danger">Anahtarı İptal Et</button>
+                        </form>
+                    }
+                </div>
+
+                <hr class="my-4" />
+                <h3 class="h6 fw-bold mb-2">Sunulan MCP Araçları</h3>
+                <ul class="small text-muted mb-0">
+                    <li><code>hayvanlarim</code>: Hesabınıza bağlı evcil hayvanların ID, tür ve ırk listesini döner.</li>
+                    <li><code>uygun_saatler(hizmetId, tarih)</code>: Belirtilen tarihte hizmet için uygun hekim ve boş saatleri döner.</li>
+                    <li><code>asi_takvimi(hayvanAdi)</code>: Evcil hayvanınızın geçmiş ve yaklaşan aşılarını döner.</li>
+                    <li><code>randevu_olustur(evcilHayvanId, hizmetId, veterinerId, tarihSaat)</code>: "Bekliyor" durumunda randevu oluşturur; çakışma varsa nedenini açıklar.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
