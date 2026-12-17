@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/Yetkisiz";
 });
+
+builder.Services.AddScoped<RandevuService>();
+builder.Services.AddScoped<AsiService>();
+builder.Services.AddScoped<VeterinerRaporService>();
 
 builder.Services.AddControllersWithViews();
 
