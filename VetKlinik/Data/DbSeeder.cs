@@ -23,17 +23,24 @@ public static class DbSeeder
             }
         }
 
-        // 
         const string adminEmail = "b241200021@sakarya.edu.tr";
-        await KullaniciOlusturAsync(userManager, adminEmail, "Sistem Yöneticisi", "sau", "Admin");
+        var adminUser = await KullaniciOlusturAsync(userManager, adminEmail, "Sistem Yöneticisi", "sau", "Admin");
 
         var ahmetUser = await KullaniciOlusturAsync(userManager, "dr.ahmet@vetklinik.com", "Dr. Ahmet Demir", "sau", "Veteriner");
         var elifUser = await KullaniciOlusturAsync(userManager, "dr.elif@vetklinik.com", "Dr. Elif Kaya", "sau", "Veteriner");
-        var uyeUser = await KullaniciOlusturAsync(userManager, "uye@vetklinik.com", "Deniz Yılmaz", "sau", "Uye");
+        var uyeUser = await KullaniciOlusturAsync(userManager, "uye@vetklinik.com", "Cisil Eva", "sau", "Uye");
 
         if (await context.Klinikler.AnyAsync())
-            return;
-
+{
+    var mevcutDaisy = await context.EvcilHayvanlar
+        .FirstOrDefaultAsync(h => h.Ad == "Daisy" && h.SahipId == adminUser.Id);
+    if (mevcutDaisy is not null)
+    {
+        mevcutDaisy.SahipId = uyeUser.Id;
+        await context.SaveChangesAsync();
+    }
+    return;
+}
         var klinik = new Klinik
         {
             Ad = "Sakarya Pati Veteriner Kliniği",
@@ -95,32 +102,42 @@ public static class DbSeeder
             BitisSaati = new TimeSpan(16, 0, 0)
         });
 
-        var pamuk = new EvcilHayvan
+        var daisy = new EvcilHayvan
         {
             SahipId = uyeUser.Id,
-            Ad = "Pamuk",
-            Tur = "Kedi",
-            Irk = "British Shorthair",
-            DogumTarihi = new DateTime(2024, 3, 10),
-            Kilo = 4.2
-        };
-        var tarcin = new EvcilHayvan
-        {
-            SahipId = uyeUser.Id,
-            Ad = "Tarçın",
+            Ad = "Daisy",
             Tur = "Köpek",
-            Irk = "Golden Retriever",
+            Irk = "Golden",
             DogumTarihi = new DateTime(2022, 7, 15),
-            Kilo = 28.5
+            Kilo = 20.0
         };
-        context.EvcilHayvanlar.AddRange(pamuk, tarcin);
+        var hera = new EvcilHayvan
+        {
+            SahipId = uyeUser.Id,
+            Ad = "Hera",
+            Tur = "Kedi",
+            Irk = "Tekir",
+            DogumTarihi = new DateTime(2024, 3, 10),
+            Kilo = 2.0
+        };
+        var shiny = new EvcilHayvan
+        {
+            SahipId = uyeUser.Id,
+            Ad = "Shiny",
+            Tur = "Kuş",
+            Irk = "Muhabbet Kuşu",
+            DogumTarihi = new DateTime(2024, 5, 15),
+            Kilo = 0.1
+        };
+        context.EvcilHayvanlar.AddRange(daisy, hera, shiny);
         await context.SaveChangesAsync();
 
         var bugun = DateTime.Today;
         context.AsiKayitlari.AddRange(
-            new AsiKaydi { EvcilHayvanId = pamuk.Id, AsiAdi = "Karma Aşı", YapildigiTarih = bugun.AddDays(-300), SonrakiDozTarihi = bugun.AddDays(20), Notlar = "Yıllık tekrar" },
-            new AsiKaydi { EvcilHayvanId = pamuk.Id, AsiAdi = "Kuduz Aşısı", YapildigiTarih = bugun.AddDays(-180), SonrakiDozTarihi = bugun.AddDays(185) },
-            new AsiKaydi { EvcilHayvanId = tarcin.Id, AsiAdi = "İç Parazit", YapildigiTarih = bugun.AddDays(-60), SonrakiDozTarihi = bugun.AddDays(30) }
+            new AsiKaydi { EvcilHayvanId = daisy.Id, AsiAdi = "İç Parazit", YapildigiTarih = bugun.AddDays(-60), SonrakiDozTarihi = bugun.AddDays(30) },
+            new AsiKaydi { EvcilHayvanId = hera.Id, AsiAdi = "Karma Aşı", YapildigiTarih = bugun.AddDays(-300), SonrakiDozTarihi = bugun.AddDays(20), Notlar = "Yıllık tekrar" },
+            new AsiKaydi { EvcilHayvanId = hera.Id, AsiAdi = "Kuduz Aşısı", YapildigiTarih = bugun.AddDays(-180), SonrakiDozTarihi = bugun.AddDays(185) },
+            new AsiKaydi { EvcilHayvanId = shiny.Id, AsiAdi = "Parazit Koruması", YapildigiTarih = bugun.AddDays(-90), SonrakiDozTarihi = bugun.AddDays(90), Notlar = "Rutin kontrol" }
         );
 
         var sonrakiHaftaIci = bugun.AddDays(1);
@@ -132,7 +149,7 @@ public static class DbSeeder
         context.Randevular.AddRange(
             new Randevu
             {
-                EvcilHayvanId = pamuk.Id,
+                EvcilHayvanId = hera.Id,
                 VeterinerId = drAhmet.Id,
                 HizmetId = muayene.Id,
                 BaslangicZamani = bugun.AddDays(-10).AddHours(11),
@@ -143,7 +160,7 @@ public static class DbSeeder
             },
             new Randevu
             {
-                EvcilHayvanId = pamuk.Id,
+                EvcilHayvanId = hera.Id,
                 VeterinerId = drAhmet.Id,
                 HizmetId = muayene.Id,
                 BaslangicZamani = sonrakiHaftaIci.AddHours(10),
@@ -163,9 +180,16 @@ public static class DbSeeder
         string sifre,
         string rol)
     {
-        var user = await userManager.FindByEmailAsync(email);
-        if (user is not null)
-            return user;
+     var user = await userManager.FindByEmailAsync(email);
+if (user is not null)
+{
+    if (user.AdSoyad != adSoyad)
+    {
+        user.AdSoyad = adSoyad;
+        await userManager.UpdateAsync(user);
+    }
+    return user;
+}
 
         user = new ApplicationUser
         {
