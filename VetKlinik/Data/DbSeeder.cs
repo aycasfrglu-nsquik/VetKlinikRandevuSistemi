@@ -109,7 +109,8 @@ public static class DbSeeder
             Tur = "Köpek",
             Irk = "Golden",
             DogumTarihi = new DateTime(2022, 7, 15),
-            Kilo = 20.0
+            Kilo = 20.0,
+            FotografYolu = "/uploads/hayvanlar/<d4a2bbf7f3a7461f848217451f5ffaf1>"
         };
         var hera = new EvcilHayvan
         {
@@ -118,7 +119,8 @@ public static class DbSeeder
             Tur = "Kedi",
             Irk = "Tekir",
             DogumTarihi = new DateTime(2024, 3, 10),
-            Kilo = 2.0
+            Kilo = 2.0,
+            FotografYolu = "/uploads/hayvanlar/<7c1fdae66fab4cd3a0b0e78d3ebe45cc>"
         };
         var shiny = new EvcilHayvan
         {
@@ -127,7 +129,8 @@ public static class DbSeeder
             Tur = "Kuş",
             Irk = "Muhabbet Kuşu",
             DogumTarihi = new DateTime(2024, 5, 15),
-            Kilo = 0.1
+            Kilo = 0.1,
+            FotografYolu = "/uploads/hayvanlar/<4637dbbb0a9d4e23822c1d5d0b5b17df>" 
         };
         context.EvcilHayvanlar.AddRange(daisy, hera, shiny);
         await context.SaveChangesAsync();
